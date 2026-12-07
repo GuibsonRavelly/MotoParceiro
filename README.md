@@ -1,58 +1,72 @@
-# Salesforce DX Project
+# MotoParceiro
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+Aplicativo Salesforce para gestão de **motociclistas associados**, **oficinas parceiras** e **benefícios de desconto**.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+Projeto de portfólio: código e metadados versionados, regra de negócio coberta por testes e instalação reproduzível em uma org Developer limpa.
 
-## Prerequisites
+## Situação atual
 
-Before you start, make sure you have:
+| Parte | Estado |
+|---|---|
+| Modelo de dados (3 objetos, 25 campos) | Pronto e validado em org |
+| Regra de desconto (`BeneficioService`) | Pronta, 9 testes, 100% de cobertura |
+| Segurança (permission sets) | Pronta (`MotoParceiro_Operador`, `MotoParceiro_Oficina_Management`) |
+| Dados de demonstração | Prontos (`scripts/apex/seed-demo.apex`) |
+| Interface (app Lightning, LWC) | **Pendente** — hoje o acesso é pela UI padrão do Salesforce |
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+## Modelo de dados
 
-## Project Structure
+**`Motociclista__c`** — associado ao programa.
+Nome, e-mail, telefone, cidade, número de associado e status (`Ativo`, `Inativo`, `Pendente`).
 
-Your DX project follows this structure:
+**`OficinaParceira__c`** — oficina conveniada.
+Endereço completo (logradouro, número, bairro, cidade, estado, CEP), telefone, e-mail, coordenadas (latitude/longitude) e status (`Ativa`, `Inativa`, `Pendente`).
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+**`Beneficio__c`** — benefício oferecido ao associado.
+Tipo de benefício, valor do desconto, código do voucher, descrição, data de início, data de validade, limite de utilização, oficina responsável e status (`Ativo`, `Inativo`, `Expirado`).
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+Três regras de validação: benefício `Ativo` exige oficina parceira, a data de validade não pode ser anterior à de início e o desconto deve ficar entre 0% e 100%.
 
-## Get Started
+## Regra de negócio
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+`BeneficioService.calcularDesconto(valor, percentual)` calcula o desconto com duas casas decimais (`RoundingMode.HALF_UP`) e rejeita entradas inválidas com `IllegalArgumentException`: valor nulo ou negativo, percentual nulo ou fora de 0–100.
 
-## Common Salesforce CLI Commands
+A classe é stateless e não acessa banco de dados — por isso `with sharing` funciona apenas como padrão de segurança para futuras evoluções.
 
-Here are common CLI commands that you'll use the most:
+## Instalação
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+O passo a passo completo está em [`docs/SETUP.md`](docs/SETUP.md). Resumo:
 
-## Use Agentforce Vibes to Build Lightning Apps
+```bash
+sf org login web --alias MotoParceiroDev --set-default
+sf project deploy start --test-level RunLocalTests -o MotoParceiroDev
+sf org assign permset --name MotoParceiro_Operador -o MotoParceiroDev
+sf apex run --file scripts/apex/seed-demo.apex -o MotoParceiroDev
+```
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+> **Atenção:** atribuir o permission set é obrigatório. O deploy de metadado **não** concede Field-Level Security — sem FLS os campos opcionais existem no Setup mas desaparecem da API (`No such column`).
 
-## Additional Resources
+O seed é idempotente e cria uma oficina ("Moto Center JP"), um motociclista ("Carlos Silva") e um benefício com voucher.
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+## Estrutura
 
+```
+force-app/main/default/
+  classes/          BeneficioService + testes
+  objects/          Motociclista__c, OficinaParceira__c, Beneficio__c
+  permissionsets/   MotoParceiro_Operador, MotoParceiro_Oficina_Management
+manifest/           package.xml para deploy via Metadata API
+scripts/apex/       seed-demo.apex (dados de demonstração)
+docs/               SETUP.md
+```
+
+## Ambiente
+
+- Org de demonstração: `MotoParceiroDev` (Developer Edition)
+- API: 68.0
+
+## Pendente
+
+- Interface: app Lightning com componentes para motociclistas, oficinas e benefícios.
+- Permissões por persona (associado, oficina, operador) em vez de um permission set amplo.
+- Testes para as regras de validação e para integrações futuras.
