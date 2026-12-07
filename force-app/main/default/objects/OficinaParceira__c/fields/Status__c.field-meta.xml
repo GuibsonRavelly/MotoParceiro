@@ -1,30 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomField>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Status__c</fullName>
-    <type>Picklist</type>
-    <inlineHelpText>Select the current status of the partner motorcycle repair shop</inlineHelpText>
-    <required>true</required>
     <description>Current status of the partner motorcycle repair shop in the MotoParceiro platform.</description>
+    <inlineHelpText>Select the current status of the partner motorcycle repair shop</inlineHelpText>
     <label>Status</label>
+    <required>true</required>
+    <securityClassification>Confidential</securityClassification>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
     <valueSet>
         <valueSetDefinition>
-            <value>
-                <fullName>Pendente</fullName>
-                <label>Pendente</label>
-                <default>true</default>
-            </value>
+            <sorted>false</sorted>
             <value>
                 <fullName>Ativa</fullName>
-                <label>Ativa</label>
                 <default>false</default>
+                <label>Ativa</label>
             </value>
             <value>
                 <fullName>Inativa</fullName>
-                <label>Inativa</label>
                 <default>false</default>
+                <label>Inativa</label>
             </value>
-            <sorted>true</sorted>
+            <value>
+                <fullName>Pendente</fullName>
+                <default>true</default>
+                <label>Pendente</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
-    <securityClassification>Confidential</securityClassification>
 </CustomField>
