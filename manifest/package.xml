@@ -11,5 +11,10 @@
         <members>OficinaParceira__c</members>
         <name>CustomObject</name>
     </types>
+    <types>
+        <members>MotoParceiro_Operador</members>
+        <members>MotoParceiro_Oficina_Management</members>
+        <name>PermissionSet</name>
+    </types>
     <version>68.0</version>
 </Package>
